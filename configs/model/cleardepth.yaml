@@ -1,0 +1,36 @@
+# Architecture hyperparameters for ClearDepth
+# Every number here comes from the paper (Section III-B, III-C, IV-A)
+
+backbone:
+  # Patch Embedding (first layer — converts image pixels into tokens)
+  in_channels: 3              # RGB image = 3 channels
+  embed_dims: [64, 128, 256, 512]  # Channel dimensions at each of 4 stages
+  patch_size: 7               # Size of each patch (7×7 pixels)
+  patch_stride: 4             # How far to slide between patches
+  patch_padding: 3            # Padding to preserve spatial size
+
+  # Transformer blocks at each stage
+  depths: [2, 2, 2, 2]        # Number of transformer blocks per stage
+  num_heads: [1, 2, 4, 8]     # Attention heads per stage
+  reduction_ratios: [8, 4, 2, 1]  # Sequence compression factor R per stage
+  mlp_ratio: 4.0              # Hidden dimension = mlp_ratio × embed_dim
+  drop_rate: 0.0              # Dropout probability
+  drop_path_rate: 0.1         # Stochastic depth — randomly skips blocks during training
+
+  # Feature fusion (combining multi-scale features)
+  fuse_out_channels: 256      # Output channels after 1×1 conv fusion
+
+# GRU-based iterative refinement
+gru:
+  hidden_dim: 128             # GRU hidden state size
+  context_dim: 128            # Structural feature dimension (c_k, c_r, c_h)
+  n_gru_iters: 22             # Number of refinement iterations (training)
+  n_gru_iters_eval: 32        # More iterations at test time for better accuracy
+
+# Correlation pyramid
+correlation:
+  num_levels: 4               # Number of pyramid levels
+  radius: 4                   # Search radius at each level
+
+# Disparity
+max_disp: 192                 # Maximum disparity value in pixels
